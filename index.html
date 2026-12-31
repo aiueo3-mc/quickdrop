@@ -2,96 +2,130 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <title>QuickDrop | かんたんファイル転送</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--line:#26364f;--muted:#9aabc2;--text:#eef5ff;--accent:#69e0c1;--blue:#8cb8ff}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#20375a 0,transparent 55%),var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;padding:28px 16px}
-main{max-width:760px;margin:auto}.brand{display:flex;align-items:center;gap:12px;margin:8px 0 30px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--accent),#7baeff);display:grid;place-items:center;color:#071522;font-size:24px;font-weight:900}.brand strong{font-size:22px;letter-spacing:.2px}.brand small{display:block;color:var(--muted);font-size:12px}
-h1{font-size:clamp(28px,5vw,42px);line-height:1.2;margin:0 0 12px}.lead{color:var(--muted);margin:0 0 26px}.panel{background:linear-gradient(180deg,#16243a,#111b2c);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 18px 60px #0005}
-.tabs{display:flex;gap:8px;margin-bottom:22px}.tab{flex:1;border:1px solid var(--line);border-radius:12px;background:#0c1627;color:var(--muted);padding:12px;font:inherit;cursor:pointer}.tab.active{background:#20384b;border-color:#3e806f;color:var(--accent);font-weight:700}
-.drop{border:2px dashed #405575;border-radius:16px;padding:34px 18px;text-align:center;cursor:pointer;transition:.2s}.drop.over{border-color:var(--accent);background:#17352f}.drop b{display:block;font-size:18px}.drop span{color:var(--muted);font-size:13px}.drop input{display:none}
-.file{margin-top:14px;padding:12px 14px;border-radius:12px;background:#0b1627;display:none;word-break:break-all}.file strong{display:block}.muted{color:var(--muted);font-size:13px}
-button.primary{border:0;border-radius:12px;background:var(--accent);color:#071b19;font-weight:800;font:inherit;padding:13px 18px;cursor:pointer;width:100%;margin-top:16px}button:disabled{opacity:.45;cursor:not-allowed}
-.code{font-size:clamp(28px,7vw,42px);letter-spacing:8px;font-weight:850;color:var(--accent);text-align:center;background:#0a1525;border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0;user-select:all}
-input.codeinput{width:100%;background:#0a1525;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:15px;font:700 26px/1.2 system-ui;text-align:center;letter-spacing:7px;text-transform:uppercase}
-.progress{height:9px;background:#26364f;border-radius:20px;overflow:hidden;margin:16px 0 8px;display:none}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--blue));transition:width .15s}
-.status{margin-top:14px;color:var(--muted);font-size:14px;min-height:24px}.status.good{color:var(--accent)}.status.bad{color:#ff9c9c}.hidden{display:none!important}
-footer{color:#8192a9;font-size:12px;text-align:center;margin:22px 0}a{color:var(--blue)}
-@media(max-width:520px){body{padding:18px 12px}.panel{padding:18px}.brand{margin-bottom:24px}}
+:root{color-scheme:dark;--bg:#0b1220;--panel:#142238;--line:#30435f;--muted:#a8b7cb;--text:#f1f6ff;--accent:#70e2c3;--blue:#9bbfff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#294568 0,transparent 58%),var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:clamp(12px,3vw,32px);padding-bottom:max(20px,env(safe-area-inset-bottom))}
+main{width:100%;max-width:760px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:12px;margin:4px 0 26px}.logo{width:46px;height:46px;flex:0 0 46px;border-radius:14px;background:linear-gradient(135deg,var(--accent),#83aaff);display:grid;place-items:center;color:#071522;font-size:25px;font-weight:900}.brand strong{font-size:22px}.brand small{display:block;color:var(--muted);font-size:12px}
+h1{font-size:clamp(27px,5vw,42px);line-height:1.2;margin:0 0 10px}.lead{color:var(--muted);margin:0 0 24px}
+.panel{background:linear-gradient(180deg,#182943,#111d30);border:1px solid var(--line);border-radius:22px;padding:clamp(15px,4vw,26px);box-shadow:0 18px 60px #0005;min-width:0}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px}.tab{min-width:0;border:1px solid var(--line);border-radius:12px;background:#0c1627;color:var(--muted);padding:12px 8px;font:inherit;cursor:pointer}.tab.active{background:#203b4c;border-color:#478b79;color:var(--accent);font-weight:750}
+.pickgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pick{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:112px;border:1.5px dashed #506987;border-radius:15px;padding:16px 10px;text-align:center;cursor:pointer;background:#0d192b}.pick:active{border-color:var(--accent);background:#17352f}.pick b{font-size:16px}.pick span{font-size:12px;color:var(--muted)}.pick input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.filelist{display:none;margin-top:14px;padding:12px;border-radius:12px;background:#0b1627;max-height:180px;overflow:auto;overflow-wrap:anywhere}.filelist strong{display:block}.filelist small{color:var(--muted)}
+.primary{display:block;width:100%;min-height:48px;border:0;border-radius:12px;background:var(--accent);color:#071b19;font:700 16px system-ui;padding:13px 18px;cursor:pointer;margin-top:16px}.primary:disabled{opacity:.45;cursor:not-allowed}
+.code{font-size:clamp(30px,8vw,44px);letter-spacing:clamp(4px,1.5vw,9px);font-weight:850;color:var(--accent);text-align:center;background:#0a1525;border:1px solid var(--line);border-radius:14px;padding:12px;margin:14px 0;user-select:all;overflow-wrap:anywhere}
+.codeinput{display:block;width:100%;min-width:0;background:#0a1525;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:15px 8px;font:700 26px/1.2 system-ui;text-align:center;letter-spacing:7px;text-transform:uppercase}
+.muted{color:var(--muted);font-size:13px}.progress{height:9px;background:#26364f;border-radius:20px;overflow:hidden;margin:16px 0 8px;display:none}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--blue));transition:width .15s}.status{margin-top:14px;color:var(--muted);font-size:14px;min-height:24px;overflow-wrap:anywhere}.status.good{color:var(--accent)}.status.bad{color:#ff9c9c}.hidden{display:none!important}
+footer{color:#8192a9;font-size:12px;text-align:center;margin:22px 0} 
+@media(max-width:420px){.brand{margin-bottom:22px}.brand strong{font-size:20px}.pick{min-height:104px;padding:12px 6px}.pick b{font-size:14px}.pick span{font-size:11px}.codeinput{font-size:23px}}
+@media(min-width:700px){.pick{min-height:130px}.panel{padding:28px}}
 </style>
 </head>
 <body><main>
-<div class="brand"><div class="logo">Q</div><div><strong>QuickDrop</strong><small>シンプルで安全なブラウザ間ファイル転送</small></div></div>
-<h1>ファイルを、すばやく。</h1><p class="lead">アカウント登録不要。コードを使って、端末どうしで直接ファイルを送れます。</p>
+<div class="brand"><div class="logo">Q</div><div><strong>QuickDrop</strong><small>かんたん・直接ファイル転送</small></div></div>
+<h1>ファイルを、すばやく。</h1><p class="lead">アカウント登録不要。コードを使って、端末どうしでファイルを送れます。</p>
 <section class="panel">
-<div class="tabs"><button class="tab active" id="sendTab">ファイルを送る</button><button class="tab" id="receiveTab">ファイルを受け取る</button></div>
+<div class="tabs"><button class="tab active" id="sendTab" type="button">ファイルを送る</button><button class="tab" id="receiveTab" type="button">受け取る</button></div>
 <div id="sendView">
-<label class="drop" id="drop"><b>ファイルを選択、またはここにドロップ</b><span>ファイルは相手の端末へ直接転送されます</span><input type="file" id="fileInput"></label>
-<div class="file" id="fileInfo"></div>
-<button class="primary" id="startBtn" disabled>受け取りコードを発行</button>
-<div id="shareArea" class="hidden"><p class="muted" style="text-align:center;margin:18px 0 0">相手にこのコードを伝えてください</p><div class="code" id="shareCode"></div><p class="muted" style="text-align:center">相手が接続すると転送が始まります。この画面を開いたままにしてください。</p></div>
+<div class="pickgrid">
+<label class="pick"><b>📄 ファイルを選択</b><span>複数ファイルも選べます</span><input type="file" id="fileInput" multiple></label>
+<label class="pick"><b>📁 フォルダを選択</b><span>対応ブラウザで利用できます</span><input type="file" id="folderInput" webkitdirectory directory multiple></label>
 </div>
-<div id="receiveView" class="hidden">
-<p class="muted">送信側に表示された6文字のコードを入力してください。</p>
-<input class="codeinput" id="codeInput" maxlength="6" placeholder="ABC123" autocomplete="off">
-<button class="primary" id="connectBtn">接続して受け取る</button>
+<div class="filelist" id="fileInfo"></div>
+<button class="primary" id="startBtn" disabled type="button">受け取りコードを発行</button>
+<div id="shareArea" class="hidden"><p class="muted" style="text-align:center;margin:18px 0 0">相手にこのコードを伝えてください</p><div class="code" id="shareCode"></div><p class="muted" style="text-align:center">相手が接続するまで、この画面を開いたままにしてください。</p></div>
 </div>
-<div class="progress" id="progress"><div class="bar" id="bar"></div></div>
-<div class="status" id="status" role="status" aria-live="polite"></div>
+<div id="receiveView" class="hidden"><p class="muted">送信側に表示されたコードを入力してください。</p><input class="codeinput" id="codeInput" maxlength="6" placeholder="QD1234" autocomplete="off" autocapitalize="characters"><button class="primary" id="connectBtn" type="button">接続して受け取る</button><p class="muted">複数ファイルやフォルダは、フォルダ構造を保ったZIPファイルとして保存します。</p></div>
+<div class="progress" id="progress"><div class="bar" id="bar"></div></div><div class="status" id="status" role="status" aria-live="polite"></div>
 </section>
-<footer>QuickDropはPeerJSのシグナリングサービスを利用します。ファイル本体はWebRTCで端末間転送されます。送受信する両方の画面を開いたままにしてください。</footer>
+<footer>ファイル本体はWebRTCで端末間転送されます。フォルダ・複数ファイルの受信にはZIP形式を使用します。送受信する両方の画面を開いたままにしてください。</footer>
 </main>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-let peer=null,conn=null,selectedFile=null,receivedMeta=null,receivedParts=[],receivedBytes=0;
+let peer=null,conn=null,selectedFiles=[];
 const setStatus=(msg,type='')=>{$('status').textContent=msg;$('status').className='status '+type};
-const fmt=n=>n<1024? n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB';
+const fmt=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB';
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function tabs(which){$('sendView').classList.toggle('hidden',which!=='send');$('receiveView').classList.toggle('hidden',which!=='receive');$('sendTab').classList.toggle('active',which==='send');$('receiveTab').classList.toggle('active',which==='receive');setStatus('')}
 $('sendTab').onclick=()=>tabs('send');$('receiveTab').onclick=()=>tabs('receive');
-function choose(file){selectedFile=file;$('fileInfo').style.display='block';$('fileInfo').innerHTML='<strong></strong><span class="muted"></span>';$('fileInfo').querySelector('strong').textContent=file.name;$('fileInfo').querySelector('span').textContent=fmt(file.size);$('startBtn').disabled=false;$('shareArea').classList.add('hidden');setStatus('')}
-$('drop').onclick=()=> $('fileInput').click();
-$('fileInput').onchange=e=>{if(e.target.files[0])choose(e.target.files[0])};
-$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('over')};
-$('drop').ondragleave=()=> $('drop').classList.remove('over');
-$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');if(e.dataTransfer.files[0])choose(e.dataTransfer.files[0])};
+function chooseFiles(fileList){
+ const files=Array.from(fileList||[]);if(!files.length)return;
+ selectedFiles=files.map((file,i)=>({file,path:file.webkitRelativePath||file.name}));
+ const total=files.reduce((n,f)=>n+f.size,0);
+ $('fileInfo').style.display='block';
+ $('fileInfo').replaceChildren();
+ const title=document.createElement('strong');title.textContent=files.length+'個のファイルを選択';$('fileInfo').append(title);
+ const detail=document.createElement('small');detail.textContent='合計 '+fmt(total)+' / '+(selectedFiles[0].path.includes('/')?'フォルダ構造を維持':'');$('fileInfo').append(detail);
+ $('startBtn').disabled=false;$('shareArea').classList.add('hidden');setStatus('');
+}
+$('fileInput').onchange=e=>chooseFiles(e.target.files);
+$('folderInput').onchange=e=>chooseFiles(e.target.files);
 function cleanup(){if(conn){try{conn.close()}catch{}}if(peer){try{peer.destroy()}catch{}}conn=null;peer=null}
 function showProgress(p){$('progress').style.display='block';$('bar').style.width=Math.max(0,Math.min(100,p))+'%'}
-function wait(ms){return new Promise(r=>setTimeout(r,ms))}
-$('startBtn').onclick=async()=>{
- if(!selectedFile)return;cleanup();$('startBtn').disabled=true;setStatus('接続コードを準備しています…');
- const code='QD'+Math.random().toString(36).slice(2,6).toUpperCase();
- peer=new Peer(code);
+$('startBtn').onclick=()=>{
+ if(!selectedFiles.length)return;cleanup();$('startBtn').disabled=true;setStatus('接続コードを準備しています…');
+ const code='QD'+Math.random().toString(36).slice(2,6).toUpperCase();peer=new Peer(code);
  peer.on('open',id=>{$('shareCode').textContent=id;$('shareArea').classList.remove('hidden');setStatus('相手の接続を待っています…','good')});
  peer.on('connection',c=>{conn=c;conn.on('open',async()=>{
   setStatus('接続しました。転送中です…');showProgress(0);
   try{
-   conn.send({kind:'meta',name:selectedFile.name,size:selectedFile.size,mime:selectedFile.type||'application/octet-stream'});
-   const chunkSize=16*1024;let offset=0;
-   while(offset<selectedFile.size){
-    const buf=await selectedFile.slice(offset,offset+chunkSize).arrayBuffer();
-    while(conn.dataChannel&&conn.dataChannel.bufferedAmount>1024*1024)await wait(30);
-    conn.send(buf);offset+=buf.byteLength;showProgress(offset/selectedFile.size*100);await wait(2);
+   const manifest=selectedFiles.map(x=>({path:x.path,name:x.file.name,size:x.file.size,type:x.file.type||'application/octet-stream'}));
+   conn.send({kind:'manifest',files:manifest});
+   const total=selectedFiles.reduce((n,x)=>n+x.file.size,0);let sent=0;
+   for(const item of selectedFiles){
+    let offset=0;
+    while(offset<item.file.size){
+     const buf=await item.file.slice(offset,offset+16*1024).arrayBuffer();
+     while(conn.dataChannel&&conn.dataChannel.bufferedAmount>512*1024)await wait(25);
+     conn.send(buf);offset+=buf.byteLength;sent+=buf.byteLength;showProgress(total?sent/total*100:100);
+    }
    }
-   conn.send({kind:'done'});setStatus('送信完了！','good');
+   conn.send({kind:'done'});setStatus('送信完了！','good');$('startBtn').disabled=false;
   }catch(e){setStatus('転送に失敗しました。接続を確認してください。','bad');$('startBtn').disabled=false}
  });});
- peer.on('error',e=>{setStatus('接続エラー: '+(e.type==='unavailable-id'?'コードの競合です。もう一度お試しください。':'通信を開始できませんでした。'),'bad');$('startBtn').disabled=false});
+ peer.on('error',e=>{setStatus(e.type==='unavailable-id'?'コードが重複しました。もう一度お試しください。':'通信を開始できませんでした。','bad');$('startBtn').disabled=false});
 };
 $('connectBtn').onclick=()=>{
- const code=$('codeInput').value.trim().toUpperCase();if(!/^QD[A-Z0-9]{4}$/.test(code)){setStatus('コードを確認してください。','bad');return}
- cleanup();receivedMeta=null;receivedParts=[];receivedBytes=0;$('connectBtn').disabled=true;setStatus('送信側に接続しています…');
- peer=new Peer();
- peer.on('open',()=>{conn=peer.connect(code,{reliable:true});conn.on('open',()=>setStatus('接続しました。ファイルを受信しています…'));conn.on('data',data=>{
-  if(data&&data.kind==='meta'){receivedMeta=data;receivedParts=[];receivedBytes=0;showProgress(0);setStatus(data.name+' を受信中…');return}
-  if(data&&data.kind==='done'){
-   const blob=new Blob(receivedParts,{type:receivedMeta?.mime||'application/octet-stream'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=receivedMeta?.name||'download';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);setStatus('受信完了！ダウンロードを開始しました。','good');$('connectBtn').disabled=false;return
+ const code=$('codeInput').value.trim().toUpperCase();if(!/^QD[A-Z0-9]{4}$/.test(code)){setStatus('QDから始まる6文字のコードを入力してください。','bad');return}
+ cleanup();$('connectBtn').disabled=true;let manifest=null,index=0,currentParts=[],currentBytes=0,receivedTotal=0,totalSize=0,zip=null;
+ setStatus('送信側に接続しています…');peer=new Peer();
+ peer.on('open',()=>{conn=peer.connect(code,{reliable:true});conn.on('open',()=>setStatus('接続しました。受信しています…'));conn.on('data',async data=>{
+  if(data&&data.kind==='manifest'){
+   manifest=data.files||[];index=0;currentParts=[];currentBytes=0;receivedTotal=0;totalSize=manifest.reduce((n,f)=>n+f.size,0);showProgress(0);setStatus(manifest.length+'個のファイルを受信中…');return;
   }
-  if(data instanceof ArrayBuffer){receivedParts.push(data);receivedBytes+=data.byteLength;if(receivedMeta?.size)showProgress(receivedBytes/receivedMeta.size*100)}
-  else if(data instanceof Uint8Array){receivedParts.push(data);receivedBytes+=data.byteLength;if(receivedMeta?.size)showProgress(receivedBytes/receivedMeta.size*100)}
- });conn.on('error',()=>{setStatus('通信エラーが発生しました。','bad');$('connectBtn').disabled=false});conn.on('close',()=>{if($('status').textContent.includes('受信中')){setStatus('接続が切れました。','bad');$('connectBtn').disabled=false}})});
+  if(data&&data.kind==='done'){
+   try{
+    if(!manifest||!manifest.length)throw new Error('empty');
+    if(manifest.length===1&&!manifest[0].path.includes('/')){
+     const blob=new Blob(currentParts,{type:manifest[0].type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=manifest[0].name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+    }else{
+     zip=new JSZip();
+     for(const f of manifest){zip.file(f.path,currentFiles.get(f.path),{binary:true})}
+     const blob=await zip.generateAsync({type:'blob'},meta=>showProgress(meta.percent));
+     const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='QuickDrop-'+new Date().toISOString().slice(0,10)+'.zip';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+    }
+    setStatus('受信完了！保存を開始しました。','good');
+   }catch(e){setStatus('受信データの保存に失敗しました。','bad')}
+   $('connectBtn').disabled=false;return;
+  }
+  if(data instanceof ArrayBuffer||data instanceof Uint8Array){
+   if(!manifest||index>=manifest.length)return;
+   const bytes=data instanceof Uint8Array?data:new Uint8Array(data);currentParts.push(bytes);currentBytes+=bytes.byteLength;receivedTotal+=bytes.byteLength;
+   const target=manifest[index];
+   if(currentBytes>=target.size){
+    const fileBlob=new Blob(currentParts,{type:target.type});const buffer=await fileBlob.arrayBuffer();
+    if(!window.currentFiles)window.currentFiles=new Map();window.currentFiles.set(target.path,buffer);
+    index++;currentParts=[];currentBytes=0;
+   }
+   if(totalSize)showProgress(receivedTotal/totalSize*100);
+  }
+ });conn.on('error',()=>{setStatus('通信エラーが発生しました。','bad');$('connectBtn').disabled=false});conn.on('close',()=>{if(!$('status').classList.contains('good')){setStatus('接続が切れました。','bad');$('connectBtn').disabled=false}})});
  peer.on('error',e=>{setStatus(e.type==='peer-unavailable'?'コードが見つかりません。送信側のコードを確認してください。':'接続できませんでした。','bad');$('connectBtn').disabled=false});
 };
 $('codeInput').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'')});
