@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>QuickDrop | かんたんファイル転送</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--line:#26364f;--muted:#9aabc2;--text:#eef5ff;--accent:#69e0c1;--blue:#8cb8ff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#20375a 0,transparent 55%),var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;padding:28px 16px}
+main{max-width:760px;margin:auto}.brand{display:flex;align-items:center;gap:12px;margin:8px 0 30px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--accent),#7baeff);display:grid;place-items:center;color:#071522;font-size:24px;font-weight:900}.brand strong{font-size:22px;letter-spacing:.2px}.brand small{display:block;color:var(--muted);font-size:12px}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.2;margin:0 0 12px}.lead{color:var(--muted);margin:0 0 26px}.panel{background:linear-gradient(180deg,#16243a,#111b2c);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 18px 60px #0005}
+.tabs{display:flex;gap:8px;margin-bottom:22px}.tab{flex:1;border:1px solid var(--line);border-radius:12px;background:#0c1627;color:var(--muted);padding:12px;font:inherit;cursor:pointer}.tab.active{background:#20384b;border-color:#3e806f;color:var(--accent);font-weight:700}
+.drop{border:2px dashed #405575;border-radius:16px;padding:34px 18px;text-align:center;cursor:pointer;transition:.2s}.drop.over{border-color:var(--accent);background:#17352f}.drop b{display:block;font-size:18px}.drop span{color:var(--muted);font-size:13px}.drop input{display:none}
+.file{margin-top:14px;padding:12px 14px;border-radius:12px;background:#0b1627;display:none;word-break:break-all}.file strong{display:block}.muted{color:var(--muted);font-size:13px}
+button.primary{border:0;border-radius:12px;background:var(--accent);color:#071b19;font-weight:800;font:inherit;padding:13px 18px;cursor:pointer;width:100%;margin-top:16px}button:disabled{opacity:.45;cursor:not-allowed}
+.code{font-size:clamp(28px,7vw,42px);letter-spacing:8px;font-weight:850;color:var(--accent);text-align:center;background:#0a1525;border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0;user-select:all}
+input.codeinput{width:100%;background:#0a1525;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:15px;font:700 26px/1.2 system-ui;text-align:center;letter-spacing:7px;text-transform:uppercase}
+.progress{height:9px;background:#26364f;border-radius:20px;overflow:hidden;margin:16px 0 8px;display:none}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--blue));transition:width .15s}
+.status{margin-top:14px;color:var(--muted);font-size:14px;min-height:24px}.status.good{color:var(--accent)}.status.bad{color:#ff9c9c}.hidden{display:none!important}
+footer{color:#8192a9;font-size:12px;text-align:center;margin:22px 0}a{color:var(--blue)}
+@media(max-width:520px){body{padding:18px 12px}.panel{padding:18px}.brand{margin-bottom:24px}}
+</style>
+</head>
+<body><main>
+<div class="brand"><div class="logo">Q</div><div><strong>QuickDrop</strong><small>シンプルで安全なブラウザ間ファイル転送</small></div></div>
+<h1>ファイルを、すばやく。</h1><p class="lead">アカウント登録不要。コードを使って、端末どうしで直接ファイルを送れます。</p>
+<section class="panel">
+<div class="tabs"><button class="tab active" id="sendTab">ファイルを送る</button><button class="tab" id="receiveTab">ファイルを受け取る</button></div>
+<div id="sendView">
+<label class="drop" id="drop"><b>ファイルを選択、またはここにドロップ</b><span>ファイルは相手の端末へ直接転送されます</span><input type="file" id="fileInput"></label>
+<div class="file" id="fileInfo"></div>
+<button class="primary" id="startBtn" disabled>受け取りコードを発行</button>
+<div id="shareArea" class="hidden"><p class="muted" style="text-align:center;margin:18px 0 0">相手にこのコードを伝えてください</p><div class="code" id="shareCode"></div><p class="muted" style="text-align:center">相手が接続すると転送が始まります。この画面を開いたままにしてください。</p></div>
+</div>
+<div id="receiveView" class="hidden">
+<p class="muted">送信側に表示された6文字のコードを入力してください。</p>
+<input class="codeinput" id="codeInput" maxlength="6" placeholder="ABC123" autocomplete="off">
+<button class="primary" id="connectBtn">接続して受け取る</button>
+</div>
+<div class="progress" id="progress"><div class="bar" id="bar"></div></div>
+<div class="status" id="status" role="status" aria-live="polite"></div>
+</section>
+<footer>QuickDropはPeerJSのシグナリングサービスを利用します。ファイル本体はWebRTCで端末間転送されます。送受信する両方の画面を開いたままにしてください。</footer>
+</main>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let peer=null,conn=null,selectedFile=null,receivedMeta=null,receivedParts=[],receivedBytes=0;
+const setStatus=(msg,type='')=>{$('status').textContent=msg;$('status').className='status '+type};
+const fmt=n=>n<1024? n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB';
+function tabs(which){$('sendView').classList.toggle('hidden',which!=='send');$('receiveView').classList.toggle('hidden',which!=='receive');$('sendTab').classList.toggle('active',which==='send');$('receiveTab').classList.toggle('active',which==='receive');setStatus('')}
+$('sendTab').onclick=()=>tabs('send');$('receiveTab').onclick=()=>tabs('receive');
+function choose(file){selectedFile=file;$('fileInfo').style.display='block';$('fileInfo').innerHTML='<strong></strong><span class="muted"></span>';$('fileInfo').querySelector('strong').textContent=file.name;$('fileInfo').querySelector('span').textContent=fmt(file.size);$('startBtn').disabled=false;$('shareArea').classList.add('hidden');setStatus('')}
+$('drop').onclick=()=> $('fileInput').click();
+$('fileInput').onchange=e=>{if(e.target.files[0])choose(e.target.files[0])};
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('over')};
+$('drop').ondragleave=()=> $('drop').classList.remove('over');
+$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');if(e.dataTransfer.files[0])choose(e.dataTransfer.files[0])};
+function cleanup(){if(conn){try{conn.close()}catch{}}if(peer){try{peer.destroy()}catch{}}conn=null;peer=null}
+function showProgress(p){$('progress').style.display='block';$('bar').style.width=Math.max(0,Math.min(100,p))+'%'}
+function wait(ms){return new Promise(r=>setTimeout(r,ms))}
+$('startBtn').onclick=async()=>{
+ if(!selectedFile)return;cleanup();$('startBtn').disabled=true;setStatus('接続コードを準備しています…');
+ const code='QD'+Math.random().toString(36).slice(2,6).toUpperCase();
+ peer=new Peer(code);
+ peer.on('open',id=>{$('shareCode').textContent=id;$('shareArea').classList.remove('hidden');setStatus('相手の接続を待っています…','good')});
+ peer.on('connection',c=>{conn=c;conn.on('open',async()=>{
+  setStatus('接続しました。転送中です…');showProgress(0);
+  try{
+   conn.send({kind:'meta',name:selectedFile.name,size:selectedFile.size,mime:selectedFile.type||'application/octet-stream'});
+   const chunkSize=16*1024;let offset=0;
+   while(offset<selectedFile.size){
+    const buf=await selectedFile.slice(offset,offset+chunkSize).arrayBuffer();
+    while(conn.dataChannel&&conn.dataChannel.bufferedAmount>1024*1024)await wait(30);
+    conn.send(buf);offset+=buf.byteLength;showProgress(offset/selectedFile.size*100);await wait(2);
+   }
+   conn.send({kind:'done'});setStatus('送信完了！','good');
+  }catch(e){setStatus('転送に失敗しました。接続を確認してください。','bad');$('startBtn').disabled=false}
+ });});
+ peer.on('error',e=>{setStatus('接続エラー: '+(e.type==='unavailable-id'?'コードの競合です。もう一度お試しください。':'通信を開始できませんでした。'),'bad');$('startBtn').disabled=false});
+};
+$('connectBtn').onclick=()=>{
+ const code=$('codeInput').value.trim().toUpperCase();if(!/^QD[A-Z0-9]{4}$/.test(code)){setStatus('コードを確認してください。','bad');return}
+ cleanup();receivedMeta=null;receivedParts=[];receivedBytes=0;$('connectBtn').disabled=true;setStatus('送信側に接続しています…');
+ peer=new Peer();
+ peer.on('open',()=>{conn=peer.connect(code,{reliable:true});conn.on('open',()=>setStatus('接続しました。ファイルを受信しています…'));conn.on('data',data=>{
+  if(data&&data.kind==='meta'){receivedMeta=data;receivedParts=[];receivedBytes=0;showProgress(0);setStatus(data.name+' を受信中…');return}
+  if(data&&data.kind==='done'){
+   const blob=new Blob(receivedParts,{type:receivedMeta?.mime||'application/octet-stream'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=receivedMeta?.name||'download';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);setStatus('受信完了！ダウンロードを開始しました。','good');$('connectBtn').disabled=false;return
+  }
+  if(data instanceof ArrayBuffer){receivedParts.push(data);receivedBytes+=data.byteLength;if(receivedMeta?.size)showProgress(receivedBytes/receivedMeta.size*100)}
+  else if(data instanceof Uint8Array){receivedParts.push(data);receivedBytes+=data.byteLength;if(receivedMeta?.size)showProgress(receivedBytes/receivedMeta.size*100)}
+ });conn.on('error',()=>{setStatus('通信エラーが発生しました。','bad');$('connectBtn').disabled=false});conn.on('close',()=>{if($('status').textContent.includes('受信中')){setStatus('接続が切れました。','bad');$('connectBtn').disabled=false}})});
+ peer.on('error',e=>{setStatus(e.type==='peer-unavailable'?'コードが見つかりません。送信側のコードを確認してください。':'接続できませんでした。','bad');$('connectBtn').disabled=false});
+};
+$('codeInput').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'')});
+</script></body></html>
