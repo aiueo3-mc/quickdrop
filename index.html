@@ -93,7 +93,7 @@ $('startBtn').onclick=()=>{
 };
 $('connectBtn').onclick=()=>{
  const code=$('codeInput').value.trim().toUpperCase();if(!/^QD[A-Z0-9]{4}$/.test(code)){setStatus('QDから始まる6文字のコードを入力してください。','bad');return}
- cleanup();$('connectBtn').disabled=true;let manifest=null,index=0,currentParts=[],currentBytes=0,receivedTotal=0,totalSize=0,zip=null;
+ cleanup();$('connectBtn').disabled=true;let manifest=null,index=0,currentParts=[],currentBytes=0,receivedTotal=0,totalSize=0,zip=null;const currentFiles=new Map();
  setStatus('送信側に接続しています…');peer=new Peer();
  peer.on('open',()=>{conn=peer.connect(code,{reliable:true});conn.on('open',()=>setStatus('接続しました。受信しています…'));conn.on('data',async data=>{
   if(data&&data.kind==='manifest'){
@@ -120,7 +120,7 @@ $('connectBtn').onclick=()=>{
    const target=manifest[index];
    if(currentBytes>=target.size){
     const fileBlob=new Blob(currentParts,{type:target.type});const buffer=await fileBlob.arrayBuffer();
-    if(!window.currentFiles)window.currentFiles=new Map();window.currentFiles.set(target.path,buffer);
+    currentFiles.set(target.path,buffer);
     index++;currentParts=[];currentBytes=0;
    }
    if(totalSize)showProgress(receivedTotal/totalSize*100);
