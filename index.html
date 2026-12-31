@@ -80,6 +80,7 @@ $('startBtn').onclick=()=>{
    const total=selectedFiles.reduce((n,x)=>n+x.file.size,0);let sent=0;
    for(const item of selectedFiles){
     let offset=0;
+    if(item.file.size===0)conn.send(new ArrayBuffer(0));
     while(offset<item.file.size){
      const buf=await item.file.slice(offset,offset+16*1024).arrayBuffer();
      while(conn.dataChannel&&conn.dataChannel.bufferedAmount>512*1024)await wait(25);
